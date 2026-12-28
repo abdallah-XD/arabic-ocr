@@ -66,7 +66,7 @@ This page, in Amiri, comes out with 6.7% wrong letters, more than the single lin
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   D[Invented lines<br>18 font families<br>damaged on purpose] -->|learning| E[7 convolution<br>layers]
   P[Photo of a page<br>cut into lines] -->|reading| E
   E --> F[2 two-way<br>LSTM layers] --> G[CTC] --> T[Arabic text]
