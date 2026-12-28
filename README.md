@@ -1,6 +1,35 @@
-# Arabic OCR, trained from scratch
+<p align="center">
+  <img src="docs/banner.webp" alt="Arabic OCR: 2.2% wrong letters on unseen fonts, against 4.6% for Windows OCR on the same lines" width="100%">
+</p>
 
-Reads printed Arabic from pictures. The network starts from nothing and learns only from lines this project draws itself, so no labelled data and no ready-made model are used. It is tested on five font families it never trained on, next to the OCR that comes with Windows.
+<h1 align="center">Arabic OCR, trained from scratch</h1>
+
+<p align="center">
+  Reads printed Arabic from pictures. The network starts from nothing and learns only from lines this project<br>draws itself: no labelled data, no ready-made model, no graphics card.
+</p>
+
+<p align="center">
+  <a href="https://github.com/abdallah-XD/arabic-ocr/actions/workflows/tests.yml"><img src="https://github.com/abdallah-XD/arabic-ocr/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white" alt="PyTorch">
+  <img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/Licence-MIT-6E7781" alt="MIT licence">
+</p>
+
+<p align="center">
+  <a href="#results">Results</a> ·
+  <a href="#run-it">Run it</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#train-it-again">Train it again</a> ·
+  <a href="#limits">Limits</a>
+</p>
+
+## What makes it interesting
+
+- **It beats the OCR built into Windows** on five font families it never trained on: 2.2% wrong letters against 4.6%.
+- **It wrote its own training data.** 486 words become endless lines, drawn in 18 font families by a real browser, then tilted, shaded, blurred and compressed.
+- **It is small.** 2.5 million parameters and a 5 MB file, trained in under two hours on a six-core desktop processor.
+- **Everything is measured in the open**, with the mistakes shown below in orange.
 
 ![Five damaged test lines and what was read from them](docs/lines.png)
 
@@ -35,6 +64,25 @@ python -m arabic_ocr.evaluate        # measures the numbers above again
 This page, in Amiri, comes out with 6.7% wrong letters, more than the single lines above. Most of the mistakes are letters that Amiri stacks on each other, as in المرة and حتى.
 
 ## How it works
+
+```mermaid
+flowchart LR
+  subgraph learn [Learning]
+    direction LR
+    A[486 words] --> B[Invented lines] --> C[Drawn in<br>18 font families] --> D[Damaged on purpose]
+  end
+  subgraph net [Network, 2.5M parameters]
+    direction LR
+    E[7 convolution layers] --> F[2 two-way LSTM layers] --> G[CTC]
+  end
+  subgraph use [Reading]
+    direction LR
+    P[Photo of a page] --> Q[Lines found]
+  end
+  D --> E
+  Q --> E
+  G --> T[Arabic text]
+```
 
 1. **Lines nobody wrote before.** `words.py` builds them from 486 words with prefixes, suffixes, numbers and marks. A quarter of the words are letters thrown together, so the network has to look at the shapes and cannot lean on words it knows.
 2. **Two ways to draw.** Some lines are drawn with a small joining routine written for this project (`text.py`). The others come from a real browser, which also stacks letters on each other as fine Arabic fonts do.
