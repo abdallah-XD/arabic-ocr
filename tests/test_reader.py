@@ -95,7 +95,7 @@ def test_a_transparent_picture_is_put_on_white(client):
     assert len(lines) == len(MEANT) and wrong([line["text"] for line in lines]) < 0.08
 
 
-@pytest.mark.parametrize("data, status", [(b"not a picture", 415), (b"\x89PNG" + b"0" * (10 * 1024 * 1024), 413)])
+@pytest.mark.parametrize("data, status", [(b"not a picture", 415), (b"\x89PNG" + b"0" * (10 * 1024 * 1024), 413)], ids=["not a picture", "too big"])
 def test_what_it_cannot_open_is_refused(client, data, status):
     assert client.post("/read", files={"picture": ("x.png", data)}).status_code == status
 
