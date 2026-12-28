@@ -67,21 +67,9 @@ This page, in Amiri, comes out with 6.7% wrong letters, more than the single lin
 
 ```mermaid
 flowchart LR
-  subgraph learn [Learning]
-    direction LR
-    A[486 words] --> B[Invented lines] --> C[Drawn in<br>18 font families] --> D[Damaged on purpose]
-  end
-  subgraph net [Network, 2.5M parameters]
-    direction LR
-    E[7 convolution layers] --> F[2 two-way LSTM layers] --> G[CTC]
-  end
-  subgraph use [Reading]
-    direction LR
-    P[Photo of a page] --> Q[Lines found]
-  end
-  D --> E
-  Q --> E
-  G --> T[Arabic text]
+  D[Invented lines<br>18 font families<br>damaged on purpose] -->|learning| E[7 convolution<br>layers]
+  P[Photo of a page<br>cut into lines] -->|reading| E
+  E --> F[2 two-way<br>LSTM layers] --> G[CTC] --> T[Arabic text]
 ```
 
 1. **Lines nobody wrote before.** `words.py` builds them from 486 words with prefixes, suffixes, numbers and marks. A quarter of the words are letters thrown together, so the network has to look at the shapes and cannot lean on words it knows.
