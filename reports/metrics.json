@@ -1,0 +1,50 @@
+{
+  "clean": {
+    "this reader": {
+      "all": 2.2,
+      "new words": 1.75,
+      "Simplified Arabic": 0.08,
+      "sentences": 2.45,
+      "Amiri": 4.05,
+      "Dubai": 0.58,
+      "Cairo": 2.92,
+      "Arabic Typesetting": 3.46,
+      "perfect lines": 62.0
+    },
+    "Windows": {
+      "all": 4.57,
+      "new words": 7.11,
+      "Simplified Arabic": 2.34,
+      "sentences": 3.14,
+      "Amiri": 5.64,
+      "Dubai": 3.85,
+      "Cairo": 2.88,
+      "Arabic Typesetting": 7.99,
+      "perfect lines": 60.5
+    }
+  },
+  "damaged": {
+    "this reader": {
+      "all": 7.36,
+      "new words": 7.3,
+      "Simplified Arabic": 5.56,
+      "sentences": 7.39,
+      "Amiri": 5.82,
+      "Dubai": 2.4,
+      "Cairo": 6.45,
+      "Arabic Typesetting": 16.06,
+      "perfect lines": 45.8
+    },
+    "Windows": {
+      "all": 22.8,
+      "new words": 28.57,
+      "Simplified Arabic": 25.47,
+      "sentences": 19.56,
+      "Amiri": 19.22,
+      "Dubai": 10.19,
+      "Cairo": 10.49,
+      "Arabic Typesetting": 46.73,
+      "perfect lines": 38.8
+    }
+  }
+}

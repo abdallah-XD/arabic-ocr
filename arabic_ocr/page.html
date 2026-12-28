@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>قارئ العربية</title>
+<style>
+:root { color-scheme: dark; --ink: #eef4fb; --soft: #a9b8ca; --line: #2b3a50; --card: #131d2b; --blue: #4c9ff0; }
+* { box-sizing: border-box; margin: 0; } body { min-height: 100vh; background: #0b121c; color: var(--ink); font: 17px/1.7 "Segoe UI", system-ui, sans-serif; padding: clamp(18px, 4vw, 48px); }
+main { max-width: 1120px; margin: auto; display: grid; gap: 24px; } h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.3; } header p { color: var(--soft); max-width: 62ch; margin-top: 6px; }
+.work { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; } @media (max-width: 780px) { .work { grid-template-columns: minmax(0, 1fr); } }
+.stage { position: relative; min-height: 300px; display: grid; place-items: center; border: 1.5px dashed var(--line); border-radius: 18px; background: var(--card); overflow: hidden; cursor: pointer; } .stage.over, .stage:focus-within { border-color: var(--blue); } canvas { display: block; max-width: 100%; max-height: 76vh; } .stage span { padding: 24px; text-align: center; color: var(--soft); } .stage input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+section { background: var(--card); border-radius: 18px; padding: 20px; display: grid; gap: 14px; } .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; } button { min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 10px; background: #0b121c; color: var(--ink); font: inherit; cursor: pointer; } button:hover { border-color: var(--blue); } :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+ol { list-style: none; padding: 0; display: grid; gap: 4px; } li { padding: 6px 12px; border-radius: 8px; font-size: 1.12rem; overflow-wrap: anywhere; } li:hover, li.on { background: #1b2a3e; } li.unsure { box-shadow: inset -3px 0 #ff9b6a; } .note { color: var(--soft); font-size: .95rem; } .bad { color: #ffb0a6; } [hidden] { display: none !important; }
+</style>
+</head>
+<body><main>
+<header><h1>صورة فيها كلام عربي؟ هقراها لك.</h1><p>شبكة عصبية اتدربت من الصفر على سطور مرسومة بالكمبيوتر، وشغالة على الجهاز ده. الصورة مش بتتحفظ.</p></header>
+<div class="work">
+  <div class="stage"><span>اسحب صورة هنا، أو اضغط واختار، أو الصقها.</span><canvas hidden></canvas><input type="file" accept="image/*" aria-label="اختار صورة"></div>
+  <section><div class="top"><p class="note" id="status" role="status">لسه مفيش صورة.</p><button id="copy" hidden>انسخ النص</button></div><ol></ol><p class="note" id="hint" hidden>السطر اللي عليه علامة برتقالي القارئ مش متأكد منه.</p></section>
+</div></main>
+<script>
+const $ = (name) => document.querySelector(name); let turn = 0; let answer = null; let image = null;
+const say = (text, bad) => {$('#status').textContent = text; $('#status').className = bad ? 'bad' : 'note';};
+const paint = (chosen = -1) => {const canvas = $('canvas'); const c = canvas.getContext('2d'); canvas.width = answer.width; canvas.height = answer.height; c.drawImage(image, 0, 0, answer.width, answer.height); const unit = Math.max(1.5, answer.width / 500); answer.lines.forEach(({box: [x, y, right, low]}, i) => {c.lineWidth = i === chosen ? unit * 2 : unit; c.strokeStyle = i === chosen ? '#ff9b6a' : '#4c9ff0'; c.strokeRect(x, y, right - x, low - y);});};
+const read = async (file) => {
+  if (!file) return; const mine = ++turn; say('بقرا الصورة…'); $('ol').replaceChildren(); $('#copy').hidden = $('#hint').hidden = true; const body = new FormData(); body.append('picture', file);
+  try {
+    const reply = await fetch('/read', {method: 'POST', body}); const data = await reply.json(); if (mine !== turn) return; if (!reply.ok) throw new Error(reply.status === 413 ? 'الصورة أكبر من 10 ميجا.' : 'مش عارف أفتح الملف ده. ابعت صورة JPG أو PNG.');
+    image = await createImageBitmap(file); answer = data; paint(); $('canvas').hidden = false; $('.stage span').hidden = true; say(data.lines.length ? `${data.lines.length} سطر في ${(data.milliseconds / 1000).toFixed(2)} ثانية` : 'مش لاقي سطور في الصورة دي.');
+    $('ol').replaceChildren(...data.lines.map(({text, confidence}, i) => {const row = document.createElement('li'); row.textContent = text; row.classList.toggle('unsure', confidence < 0.9); row.title = `${Math.round(confidence * 100)}%`; row.onmouseenter = () => paint(i); row.onmouseleave = () => paint(); return row;})); $('#copy').hidden = !data.lines.length; $('#hint').hidden = !data.lines.some((line) => line.confidence < 0.9);
+  } catch (error) {if (mine === turn) say(error instanceof TypeError ? 'الخدمة مش شغالة.' : error.message, true);}
+};
+$('input').onchange = (event) => read(event.target.files[0]); addEventListener('paste', (event) => read([...event.clipboardData.files].find((file) => file.type.startsWith('image/'))));
+$('#copy').onclick = async () => {try {await navigator.clipboard.writeText(answer.lines.map((line) => line.text).join('\n')); $('#copy').textContent = 'اتنسخ';} catch {$('#copy').textContent = 'النسخ مش متاح';} setTimeout(() => {$('#copy').textContent = 'انسخ النص';}, 1600);};
+for (const name of ['dragenter', 'dragleave', 'drop']) $('.stage').addEventListener(name, () => $('.stage').classList.toggle('over', name === 'dragenter'));
+</script></body></html>
